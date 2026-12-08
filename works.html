@@ -538,12 +538,42 @@
     lbPrev.disabled = lbStrip.scrollLeft <= 2;
     lbNext.disabled = atEnd || i === n - 1;
   }
-  function goSeries(step) {
-    const slides = lbStrip.children;
-    const i = Math.max(0, Math.min(slides.length - 1, seriesIndex() + step));
-    lbStrip.scrollTo({ left: slides[i].offsetLeft - lbStrip.offsetLeft, behavior: 'smooth' });
-  }
+  function goSeries(step) { scrollToSlide(seriesIndex() + step); }
   lbStrip.addEventListener('scroll', () => requestAnimationFrame(updateSeries), { passive: true });
+
+  // mouse: grab the photos and drag sideways (touch already scrolls natively)
+  let drag = null, snapTimer = null;
+  function scrollToSlide(i) {
+    const slides = lbStrip.children;
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    lbStrip.scrollTo({ left: slides[i].offsetLeft - lbStrip.offsetLeft, behavior: 'smooth' });
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(() => { lbStrip.style.scrollSnapType = ''; }, 450);
+  }
+  lbStrip.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    clearTimeout(snapTimer);
+    drag = { x: e.clientX, left: lbStrip.scrollLeft, start: seriesIndex(), moved: false };
+    lbStrip.style.scrollSnapType = 'none';
+    lbStrip.classList.add('dragging');
+    lbStrip.setPointerCapture(e.pointerId);
+  });
+  lbStrip.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 3) drag.moved = true;
+    lbStrip.scrollLeft = drag.left - dx;
+  });
+  function endDrag(e) {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    lbStrip.classList.remove('dragging');
+    const step = dx < -50 ? 1 : dx > 50 ? -1 : 0;
+    scrollToSlide(step ? drag.start + step : seriesIndex());
+    drag = null;
+  }
+  lbStrip.addEventListener('pointerup', endDrag);
+  lbStrip.addEventListener('pointercancel', endDrag);
   lbPrev.addEventListener('click', () => goSeries(-1));
   lbNext.addEventListener('click', () => goSeries(1));
   document.addEventListener('keydown', (e) => {
