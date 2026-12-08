@@ -1170,3 +1170,18 @@ figure.frame.award-cover img{
 }
 figure.frame.award-cover-next{ margin-top:72px; }
 @media (max-width:640px){ figure.frame.award-cover-next{ margin-top:48px; } }
+
+
+/* lightbox — entry table (mirrors the competition's own listing) */
+.lb-text table.meta{
+  width:100%; max-width:640px; border-collapse:collapse;
+  margin:6px 0 22px; font-size:12.5px;
+}
+.lb-text table.meta th, .lb-text table.meta td{
+  text-align:left; vertical-align:top; padding:10px 0;
+  border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+}
+.lb-text table.meta th{ width:130px; font-weight:400; color:var(--fg-dim); padding-right:16px; }
+.lb-text table.meta td{ color:var(--fg); }
+.lb-text h2 + p.sub[style*="none"] + table.meta{ margin-top:18px; }
+@media (max-width:640px){ .lb-text table.meta th{ width:100px; } }

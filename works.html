@@ -247,6 +247,7 @@
     <div class="lb-text">
       <h2 id="lbTitle"></h2>
       <p class="sub" id="lbSub"></p>
+      <table class="meta" id="lbMeta"></table>
       <p class="desc" id="lbDescEn"></p>
       <p class="desc desc-kr" id="lbDescKr"></p>
       <p class="exif" id="lbExif"></p>
@@ -355,11 +356,16 @@
   "03": {
     "id": "03",
     "title": "Acheulean Dream of Fire",
-    "sub": "Kita-Nagato Coast National Park · 萩市, 山口県",
-    "descEn": "The silhouette of the sea cave echoes the refined, symmetrical form of the Acheulean handaxe — humanity's first standardized tool. Facing the intense radiance of the sun at the horizon through this stone frame, I wanted to express the 'primordial fire' that early humans so deeply yearned for.",
-    "descKr": "거친 바위가 그려낸 동굴의 실루엣은 인류 최초의 대칭적 도구인 아슐리안 주먹도끼를 연상시킨다. 거대한 돌의 프레임 중앙에 수평선의 태양을 마주하며 인류가 간절히 열망했던 '원초의 불'을 표현하고자 했다.",
-    "exif": "Sony A7M4 · FE 24-70mm F2.8 GM II · 24mm · f/10 · ISO 200 · 1/320s, 1/80s, 1/20s (HDR)",
-    "credit": "Honorable Mention — Tokyo International Foto Awards 2026\nNature · Sunrise/Sunset\n2026.08.18",
+    "sub": null,
+    "rows": [
+      ["Photographer", "Jungho Lee"],
+      ["Technical Info", "SONY ILCE-7M4 | 24mm | f/10 | ISO 200 | 1/320s, 1/80s, 1/20s (HDR)"],
+      ["Photo Date", "2026.08.18"]
+    ],
+    "descEn": "Handaxe-like cave silhouette frames the sun, our first intended form enclosing our yearning for primordial fire.",
+    "descKr": null,
+    "exif": null,
+    "credit": "Honorable Mention — Tokyo International Foto Awards 2026\nNature · Sunrise/Sunset",
     "link": "https://www.tokyofotoawards.jp/winners/hm/2026/18028/",
     "linkLabel": "Tokyo Foto Awards에서 보기 ↗"
   },
@@ -516,6 +522,7 @@
   const lbDescKr = document.getElementById('lbDescKr');
   const lbExif = document.getElementById('lbExif');
   const lbCredit = document.getElementById('lbCredit');
+  const lbMeta = document.getElementById('lbMeta');
   const lbLink = document.getElementById('lbLink');
   const lbLinkA = document.getElementById('lbLinkA');
   const lbInner = lightbox.querySelector('.lb-inner');
@@ -617,6 +624,12 @@
     lbTitle.textContent = d.title || '';
     lbSub.textContent = d.sub || '';
     lbSub.style.display = d.sub ? '' : 'none';
+    lbMeta.innerHTML = '';
+    (d.rows || []).forEach(([k, v]) => {
+      const tr = lbMeta.insertRow(), th = document.createElement('th'), td = tr.insertCell();
+      th.textContent = k; td.textContent = v; tr.insertBefore(th, td);
+    });
+    lbMeta.style.display = d.rows ? '' : 'none';
     lbDescEn.textContent = d.descEn || '';
     lbDescEn.style.display = d.descEn ? '' : 'none';
     lbDescKr.textContent = d.descKr || '';
