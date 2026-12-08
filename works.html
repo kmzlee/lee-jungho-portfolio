@@ -40,17 +40,8 @@
   <figure class="frame" data-rv data-id="16">
     <div class="frame-index eng">16</div>
     <span class="info-icon eng">i</span>
+    <span class="series-badge eng">SERIES &middot; 3</span>
     <img src="images/16.jpg" alt="Hell Pilgrimage" width="1280" height="854" loading="lazy">
-  </figure>
-  <figure class="frame" data-rv data-id="17">
-    <div class="frame-index eng">17</div>
-    <span class="info-icon eng">i</span>
-    <img src="images/17.jpg" alt="Hell Pilgrimage" width="1280" height="854" loading="lazy">
-  </figure>
-  <figure class="frame" data-rv data-id="18">
-    <div class="frame-index eng">18</div>
-    <span class="info-icon eng">i</span>
-    <img src="images/18.jpg" alt="Hell Pilgrimage" width="1280" height="720" loading="lazy">
   </figure>
 
   <div class="section-head" data-rv>
@@ -243,6 +234,14 @@
   <button class="lb-close" id="lbClose">&times;</button>
   <div class="lb-inner">
     <img id="lbImg" src="" alt="">
+    <div class="lb-series" id="lbSeries">
+      <div class="lb-strip" id="lbStrip"></div>
+      <div class="lb-series-nav">
+        <button class="lb-arrow" id="lbPrev" aria-label="previous">&larr;</button>
+        <span class="lb-count eng" id="lbCount"></span>
+        <button class="lb-arrow" id="lbNext" aria-label="next">&rarr;</button>
+      </div>
+    </div>
     <div class="lb-text">
       <h2 id="lbTitle"></h2>
       <p class="sub" id="lbSub"></p>
@@ -459,6 +458,7 @@
   },
   "16": {
     "id": "16",
+    "series": ["16", "17", "18"],
     "title": "Hell Pilgrimage",
     "sub": "Raw and barren, this place needs no explanation. I wanted to capture its crushing, primal intensity",
     "descEn": "Noboribetsu's Jigokudani — Hell Valley — is a geothermal landscape where sulfurous steam rises endlessly from the earth. Standing there, watching shadows creep across the valley as gas rose from the scorched ground, I felt the full weight of its name. Raw, barren, and utterly overwhelming — this is a place that needs no explanation. I wanted to convey that intensity — the crushing, primal force of a landscape that truly lives up to its name.",
@@ -511,12 +511,64 @@
   const lbCredit = document.getElementById('lbCredit');
   const lbLink = document.getElementById('lbLink');
   const lbLinkA = document.getElementById('lbLinkA');
+  const lbInner = lightbox.querySelector('.lb-inner');
+  const lbSeries = document.getElementById('lbSeries');
+  const lbStrip = document.getElementById('lbStrip');
+  const lbCount = document.getElementById('lbCount');
+  const lbPrev = document.getElementById('lbPrev');
+  const lbNext = document.getElementById('lbNext');
+
+  // series: one cover in the stream, all frames side by side in the lightbox
+  function seriesIndex() {
+    const slides = lbStrip.children;
+    let best = 0, dist = Infinity;
+    for (let i = 0; i < slides.length; i++) {
+      const dx = Math.abs(slides[i].offsetLeft - lbStrip.offsetLeft - lbStrip.scrollLeft);
+      if (dx < dist) { dist = dx; best = i; }
+    }
+    return best;
+  }
+  function updateSeries() {
+    const n = lbStrip.children.length;
+    if (!n) return;
+    const i = seriesIndex();
+    const atEnd = lbStrip.scrollLeft + lbStrip.clientWidth >= lbStrip.scrollWidth - 2;
+    const shown = atEnd ? n - 1 : i;
+    lbCount.textContent = (shown + 1) + ' / ' + n;
+    lbPrev.disabled = lbStrip.scrollLeft <= 2;
+    lbNext.disabled = atEnd || i === n - 1;
+  }
+  function goSeries(step) {
+    const slides = lbStrip.children;
+    const i = Math.max(0, Math.min(slides.length - 1, seriesIndex() + step));
+    lbStrip.scrollTo({ left: slides[i].offsetLeft - lbStrip.offsetLeft, behavior: 'smooth' });
+  }
+  lbStrip.addEventListener('scroll', () => requestAnimationFrame(updateSeries), { passive: true });
+  lbPrev.addEventListener('click', () => goSeries(-1));
+  lbNext.addEventListener('click', () => goSeries(1));
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox.classList.contains('active') || !lbInner.classList.contains('is-series')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); goSeries(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goSeries(-1); }
+  });
 
   function openLightbox(id) {
     const d = PHOTO_DATA[id];
     if (!d) return;
     lbImg.src = 'images/' + id + '.jpg';
     lbImg.alt = d.title || '';
+    if (d.series) {
+      lbInner.classList.add('is-series');
+      lbStrip.innerHTML = d.series.map((sid, i) =>
+        '<img src="images/' + sid + '.jpg" alt="' + (d.title || '') + ' ' + (i + 1) + '/' + d.series.length + '" draggable="false">'
+      ).join('');
+      lbStrip.scrollLeft = 0;
+      lbStrip.querySelectorAll('img').forEach(im => im.addEventListener('load', updateSeries));
+      updateSeries();
+    } else {
+      lbInner.classList.remove('is-series');
+      lbStrip.innerHTML = '';
+    }
     lbTitle.textContent = d.title || '';
     lbSub.textContent = d.sub || '';
     lbSub.style.display = d.sub ? '' : 'none';
