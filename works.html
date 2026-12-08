@@ -55,13 +55,18 @@
     <div class="section-head award-head">
       <h2 class="eng">Shimonoseki Art Festival 2026</h2>
       <div class="eyebrow eyebrow-below">第20回 下関市芸術文化祭〈美術展〉[写真]</div>
-      <div class="award-tally eng"><span>特選 Special Selection <b>1</b></span><span>入選 Honorable Mention <b>1</b></span></div>
+      <div class="award-tally eng"><span>Special Selection Award <b>1</b></span><span>Honorable Mention <b>1</b></span></div>
     </div>
     <figure class="frame award-cover" data-id="21">
       <span class="info-icon eng">i</span>
-      <span class="series-badge eng">2 WORKS</span>
       <img src="images/21.jpg" alt="And Children Play" width="1280" height="960" loading="lazy">
     </figure>
+    <div class="award-cover-label eng"><span>Special Selection Award</span>And Children Play</div>
+    <figure class="frame award-cover award-cover-next" data-id="12">
+      <span class="info-icon eng">i</span>
+      <img src="images/12.jpg" alt="Light of the Crown" width="1280" height="960" loading="lazy">
+    </figure>
+    <div class="award-cover-label eng"><span>Honorable Mention</span>Light of the Crown</div>
   </section>
 
   <section class="award-block" data-rv>
@@ -425,7 +430,6 @@
   },
   "21": {
     "id": "21",
-    "series": ["21", "12"],
     "title": "And Children Play",
     "sub": "そして子らは遊ぶ",
     "descEn": null,
@@ -663,6 +667,7 @@
     }
     fillText(d);
     if (d.series) setActive(0, false);
+    if (!lightbox.classList.contains('active')) lockPage();
     lightbox.classList.add('active');
     lightbox.scrollTop = 0;
     // the browser's back button closes the lightbox instead of leaving the page
@@ -671,7 +676,25 @@
 
   function closeLightbox() {
     lightbox.classList.remove('active');
+    unlockPage();
   }
+  // freeze the page behind the overlay so it doesn't drift while the lightbox scrolls
+  let lockedY = null;
+  function lockPage() {
+    lockedY = window.scrollY;
+    const b = document.body.style;
+    b.position = 'fixed'; b.top = (-lockedY) + 'px'; b.left = '0'; b.right = '0'; b.width = '100%';
+  }
+  function unlockPage() {
+    if (lockedY === null) return;
+    const b = document.body.style;
+    b.position = b.top = b.left = b.right = b.width = '';
+    const y = lockedY;
+    lockedY = null;
+    window.scrollTo({ top: y, behavior: 'instant' });
+    requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' }));
+  }
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   function requestClose() {
     if (history.state && history.state.lb) history.back(); else closeLightbox();
   }

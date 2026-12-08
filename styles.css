@@ -1185,3 +1185,5 @@ figure.frame.award-cover-next{ margin-top:72px; }
 .lb-text table.meta td{ color:var(--fg); }
 .lb-text h2 + p.sub[style*="none"] + table.meta{ margin-top:18px; }
 @media (max-width:640px){ .lb-text table.meta th{ width:100px; } }
+
+.lightbox{ overscroll-behavior:contain; }
