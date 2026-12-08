@@ -1157,3 +1157,16 @@ figure.frame.award-cover img{
 .lb-inner .lb-strip img{ transition:opacity 0.3s ease; }
 .lb-inner .lb-strip img.is-dim{ opacity:0.35; }
 .lb-inner .lb-strip img.is-dim:hover{ opacity:0.6; }
+
+
+/* works — a second cover inside one award block (e.g. TIFA Silver, then HM) */
+.award-cover-label{
+  text-align:center; margin:14px auto 0; padding:0 28px;
+  font-size:12px; letter-spacing:0.06em; color:var(--fg);
+}
+.award-cover-label span{
+  color:var(--fg-dim); font-size:10.5px; letter-spacing:0.14em; text-transform:uppercase;
+  margin-right:12px;
+}
+figure.frame.award-cover-next{ margin-top:72px; }
+@media (max-width:640px){ figure.frame.award-cover-next{ margin-top:48px; } }
